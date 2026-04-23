@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "Conexión Estable",
+  "version": "0.1.0",
+  "description": "Mejora la navegación en redes de mala conectividad activando un modo de ahorro de datos.",
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Conexión Estable"
+  },
+  "background": {
+    "scripts": ["background.js"]
+  },
+  "permissions": [
+    "alarms",
+    "storage",
+    "tabs",
+    "webRequest",
+    "webRequestBlocking"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "conexion-estable@extnet.local",
+      "strict_min_version": "109.0"
+    }
+  }
+}

@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Conexión Estable</title>
+    <link href="assets/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="card">
+      <header class="header">
+        <div>
+          <p class="eyebrow">Estado actual</p>
+          <h1 class="status" id="statusText">--</h1>
+        </div>
+        <span class="pill" id="latencyText">--</span>
+      </header>
+
+      <section class="controls">
+        <label class="switch">
+          <input type="checkbox" id="extensionEnabled" />
+          <span class="slider"></span>
+          <span class="switch-label">Extensión activa</span>
+        </label>
+        <label class="switch">
+          <input type="checkbox" id="dataSaverToggle" />
+          <span class="slider"></span>
+          <span class="switch-label">Modo ahorro de datos</span>
+        </label>
+        <label class="switch">
+          <input type="checkbox" id="siteAllowed" />
+          <span class="slider"></span>
+          <span class="switch-label">Permitir en este sitio</span>
+        </label>
+        <button class="btn" id="recheckBtn" type="button">Revisar ahora</button>
+      </section>
+
+      <section class="metrics">
+        <div class="metrics-header">
+          <p class="eyebrow">Esta página</p>
+          <span class="pill light" id="pageStatus">--</span>
+        </div>
+        <div class="metrics-grid">
+          <div class="metric">
+            <p class="metric-label">Dominio</p>
+            <p class="metric-value" id="pageHost">--</p>
+          </div>
+          <div class="metric">
+            <p class="metric-label">Solicitudes</p>
+            <p class="metric-value" id="pageRequests">--</p>
+          </div>
+          <div class="metric">
+            <p class="metric-label">Errores</p>
+            <p class="metric-value" id="pageErrors">--</p>
+          </div>
+          <div class="metric">
+            <p class="metric-label">Éxito HTTP</p>
+            <p class="metric-value" id="pageSuccess">--</p>
+          </div>
+          <div class="metric metric-wide">
+            <p class="metric-label">Última actividad</p>
+            <p class="metric-value" id="pageLast">--</p>
+          </div>
+        </div>
+        <p class="page-note" id="pageNote"></p>
+      </section>
+
+      <section class="info">
+        <p class="info-title">Cómo ayuda</p>
+        <p class="info-text">
+          Cuando la conexión es mala, bloqueamos imágenes y video para reducir
+          el peso de las páginas y mejorar la carga.
+        </p>
+        <p class="info-meta" id="checkedAt">Última revisión: --</p>
+      </section>
+
+      <section class="cache-bar">
+        <label class="switch">
+          <input type="checkbox" id="cacheEnabled" />
+          <span class="slider"></span>
+          <span>Modo cache</span>
+        </label>
+        <div class="content-types">
+          <label><input type="checkbox" value="text/html"> HTML</label>
+          <label><input type="checkbox" value="text/css"> CSS</label>
+          <label><input type="checkbox" value="application/javascript"> JS</label>
+          <label><input type="checkbox" value="image/*"> Imágenes</label>
+          <label><input type="checkbox" value="application/json"> JSON</label>
+          <label><input type="checkbox" value="font/*"> Fuentes</label>
+        </div>
+      </section>
+
+      <div class="tabs">
+        <ul class="nav nav-tabs" id="myTab" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="pendientes-tab" data-bs-toggle="tab" data-bs-target="#pendientes" type="button" role="tab" aria-controls="pendientes" aria-selected="true">Pendientes</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="terminadas-tab" data-bs-toggle="tab" data-bs-target="#terminadas" type="button" role="tab" aria-controls="terminadas" aria-selected="false">Terminadas</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="errores-tab" data-bs-toggle="tab" data-bs-target="#errores" type="button" role="tab" aria-controls="errores" aria-selected="false">Errores</button>
+          </li>
+        </ul>
+        <div class="tab-content" id="myTabContent">
+          <div class="tab-pane fade show active" id="pendientes" role="tabpanel" aria-labelledby="pendientes-tab">
+            <section class="panel" id="panel-pendientes">
+              <div class="filters">
+                <input id="searchInput" placeholder="Buscar URL" />
+              </div>
+              <div class="actions">
+                <button class="btn btn-primary btn-sm" id="refreshBtn">Actualizar</button>
+                <button class="btn btn-secondary btn-sm" id="clearBtn">Limpiar</button>
+              </div>
+              <div class="list network-table" id="pendingList"></div>
+            </section>
+          </div>
+          <div class="tab-pane fade" id="terminadas" role="tabpanel" aria-labelledby="terminadas-tab">
+            <section class="panel" id="panel-terminadas">
+              <div class="filters">
+                <input id="searchInputTerminadas" placeholder="Buscar URL" />
+                <select id="statusFilter">
+                  <option value="all">Todos</option>
+                  <option value="2xx">2xx</option>
+                  <option value="3xx">3xx</option>
+                  <option value="4xx">4xx</option>
+                  <option value="5xx">5xx</option>
+                </select>
+              </div>
+              <div class="actions">
+                <button class="btn btn-primary btn-sm" id="refreshBtnTerminadas">Actualizar</button>
+                <button class="btn btn-secondary btn-sm" id="clearBtnTerminadas">Limpiar</button>
+              </div>
+              <div class="list network-table" id="terminadasList"></div>
+            </section>
+          </div>
+          <div class="tab-pane fade" id="errores" role="tabpanel" aria-labelledby="errores-tab">
+            <section class="panel" id="panel-errores">
+              <div class="filters">
+                <input id="searchInputErrores" placeholder="Buscar URL" />
+              </div>
+              <div class="actions">
+                <button class="btn btn-primary btn-sm" id="refreshBtnErrores">Actualizar</button>
+                <button class="btn btn-secondary btn-sm" id="clearBtnErrores">Limpiar</button>
+              </div>
+              <div class="list network-table" id="erroresList"></div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script src="popup.js"></script>
+    <script src="assets/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

@@ -14,16 +14,10 @@
   "permissions": [
     "alarms",
     "storage",
+    "tabs",
     "webRequest",
     "declarativeNetRequest",
     "declarativeNetRequestWithHostAccess"
-  ],
-  "content_scripts": [
-    {
-      "matches": ["<all_urls>"],
-      "js": ["overlay.js"],
-      "run_at": "document_idle"
-    }
   ],
   "host_permissions": [
     "<all_urls>"
