@@ -4,124 +4,153 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Conexión Estable</title>
-    <link href="assets/bootstrap.min.css" rel="stylesheet">
+    <link href="assets/bootstrap.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
-    <main class="card">
-      <header class="header">
+    <main class="dashboard">
+      <header class="status-header panel-card">
         <div>
-          <p class="eyebrow">Estado actual</p>
+          <p class="eyebrow"><span class="ui-icon">◉</span> Proxy</p>
           <h1 class="status" id="statusText">--</h1>
+          <p class="status-meta" id="checkedAt">--</p>
         </div>
         <span class="pill" id="latencyText">--</span>
       </header>
 
-      <section class="controls">
-        <label class="switch">
+      <section class="controls panel-card">
+        <label class="switch" title="Proxy activo">
           <input type="checkbox" id="extensionEnabled" />
-          <span class="slider"></span>
-          <span class="switch-label">Extensión activa</span>
+          <span class="slider" aria-hidden="true"></span>
+          <span class="switch-label"><span class="ui-icon">⚡</span> Proxy</span>
         </label>
-        <label class="switch">
+        <label class="switch" title="Ahorro de datos">
           <input type="checkbox" id="dataSaverToggle" />
-          <span class="slider"></span>
-          <span class="switch-label">Modo ahorro de datos</span>
+          <span class="slider" aria-hidden="true"></span>
+          <span class="switch-label"><span class="ui-icon">📉</span> Ahorro</span>
         </label>
-        <label class="switch">
+        <label class="switch" title="Permitir sitio">
           <input type="checkbox" id="siteAllowed" />
-          <span class="slider"></span>
-          <span class="switch-label">Permitir en este sitio</span>
+          <span class="slider" aria-hidden="true"></span>
+          <span class="switch-label"><span class="ui-icon">🌐</span> Sitio</span>
         </label>
-        <button class="btn" id="recheckBtn" type="button">Revisar ahora</button>
+        <button class="btn btn-primary icon-btn" id="recheckBtn" type="button" title="Chequear ahora" aria-label="Chequear ahora">⟳</button>
       </section>
 
-      <section class="metrics">
+      <section class="metrics panel-card">
         <div class="metrics-header">
-          <p class="eyebrow">Esta página</p>
+          <p class="eyebrow"><span class="ui-icon">▣</span> Tab</p>
           <span class="pill light" id="pageStatus">--</span>
         </div>
         <div class="metrics-grid">
           <div class="metric">
-            <p class="metric-label">Dominio</p>
+            <p class="metric-label">🌐 Host</p>
             <p class="metric-value" id="pageHost">--</p>
           </div>
           <div class="metric">
-            <p class="metric-label">Solicitudes</p>
+            <p class="metric-label">📦 Req</p>
             <p class="metric-value" id="pageRequests">--</p>
           </div>
           <div class="metric">
-            <p class="metric-label">Errores</p>
+            <p class="metric-label">⚠ Err</p>
             <p class="metric-value" id="pageErrors">--</p>
           </div>
           <div class="metric">
-            <p class="metric-label">Éxito HTTP</p>
+            <p class="metric-label">✅ OK</p>
             <p class="metric-value" id="pageSuccess">--</p>
           </div>
           <div class="metric metric-wide">
-            <p class="metric-label">Última actividad</p>
+            <p class="metric-label">🕒 Última</p>
             <p class="metric-value" id="pageLast">--</p>
+          </div>
+        </div>
+        <div class="metric-progress">
+          <div class="progress-line">
+            <span class="progress-icon">✅</span>
+            <progress id="successProgress" max="100" value="0"></progress>
+            <span class="progress-value" id="successProgressText">0%</span>
+          </div>
+          <div class="progress-line">
+            <span class="progress-icon">⚠</span>
+            <progress id="errorProgress" max="100" value="0"></progress>
+            <span class="progress-value" id="errorProgressText">0%</span>
           </div>
         </div>
         <p class="page-note" id="pageNote"></p>
       </section>
 
-      <section class="info">
-        <p class="info-title">Cómo ayuda</p>
-        <p class="info-text">
-          Cuando la conexión es mala, bloqueamos imágenes y video para reducir
-          el peso de las páginas y mejorar la carga.
-        </p>
-        <p class="info-meta" id="checkedAt">Última revisión: --</p>
-      </section>
-
-      <section class="cache-bar">
-        <label class="switch">
+      <section class="cache-bar panel-card">
+        <label class="switch" title="Cache inteligente">
           <input type="checkbox" id="cacheEnabled" />
-          <span class="slider"></span>
-          <span>Modo cache</span>
+          <span class="slider" aria-hidden="true"></span>
+          <span class="switch-label"><span class="ui-icon">🧠</span> Cache</span>
         </label>
-        <div class="content-types">
-          <label><input type="checkbox" value="text/html"> HTML</label>
-          <label><input type="checkbox" value="text/css"> CSS</label>
-          <label><input type="checkbox" value="application/javascript"> JS</label>
-          <label><input type="checkbox" value="image/*"> Imágenes</label>
-          <label><input type="checkbox" value="application/json"> JSON</label>
-          <label><input type="checkbox" value="font/*"> Fuentes</label>
-        </div>
+        <div class="content-types"></div>
       </section>
 
-      <div class="tabs">
-        <ul class="nav nav-tabs" id="myTab" role="tablist">
+      <section class="info panel-card compact-note">
+        <p class="info-text"><span class="ui-icon">📡</span> Inspector en tiempo real</p>
+      </section>
+
+      <section class="tabs network-shell panel-card">
+        <div class="network-toolbar">
+          <span class="live-pill" id="liveStatus" title="Tiempo real">
+            <span class="live-dot" aria-hidden="true"></span>
+            LIVE
+          </span>
+
+          <label class="switch compact" title="Activar reintentos">
+            <input type="checkbox" id="retryEnabled" />
+            <span class="slider" aria-hidden="true"></span>
+            <span class="switch-label"><span class="ui-icon">↺</span></span>
+          </label>
+
+          <div class="retry-range-wrap" title="Reintentos 0-100">
+            <span class="tool-icon">↺</span>
+            <input id="retryCount" type="range" min="0" max="100" step="1" value="0" aria-label="Cantidad de reintentos" />
+            <output id="retryCountValue" for="retryCount">0</output>
+          </div>
+
+          <progress id="retryProgress" max="100" value="0"></progress>
+
+          <button class="btn btn-subtle icon-btn" id="reloadPage" type="button" title="Recargar" aria-label="Recargar">↻</button>
+          <button class="btn btn-subtle icon-btn" id="hardReload" type="button" title="Recarga dura" aria-label="Recarga dura">⟲</button>
+        </div>
+
+        <ul class="nav nav-tabs" id="networkTabs" role="tablist">
           <li class="nav-item" role="presentation">
-            <button class="nav-link active" id="pendientes-tab" data-bs-toggle="tab" data-bs-target="#pendientes" type="button" role="tab" aria-controls="pendientes" aria-selected="true">Pendientes</button>
+            <button class="nav-link active" id="pendientes-tab" data-bs-toggle="tab" data-bs-target="#pendientes" type="button" role="tab" aria-controls="pendientes" aria-selected="true" title="Pendientes">⧗</button>
           </li>
           <li class="nav-item" role="presentation">
-            <button class="nav-link" id="terminadas-tab" data-bs-toggle="tab" data-bs-target="#terminadas" type="button" role="tab" aria-controls="terminadas" aria-selected="false">Terminadas</button>
+            <button class="nav-link" id="terminadas-tab" data-bs-toggle="tab" data-bs-target="#terminadas" type="button" role="tab" aria-controls="terminadas" aria-selected="false" title="Terminadas">✓</button>
           </li>
           <li class="nav-item" role="presentation">
-            <button class="nav-link" id="errores-tab" data-bs-toggle="tab" data-bs-target="#errores" type="button" role="tab" aria-controls="errores" aria-selected="false">Errores</button>
+            <button class="nav-link" id="errores-tab" data-bs-toggle="tab" data-bs-target="#errores" type="button" role="tab" aria-controls="errores" aria-selected="false" title="Errores">⚠</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" id="cacheadas-tab" data-bs-toggle="tab" data-bs-target="#cacheadas" type="button" role="tab" aria-controls="cacheadas" aria-selected="false" title="Cacheadas">🗄</button>
           </li>
         </ul>
-        <div class="tab-content" id="myTabContent">
+
+        <div class="tab-content" id="networkTabContent">
           <div class="tab-pane fade show active" id="pendientes" role="tabpanel" aria-labelledby="pendientes-tab">
-            <section class="panel" id="panel-pendientes">
-              <div class="filters">
-                <input id="searchInput" placeholder="Buscar URL" />
+            <section class="panel network-panel" id="panel-pendientes">
+              <div class="filters filters-single">
+                <input id="searchInput" placeholder="⌕ URL" />
               </div>
               <div class="actions">
-                <button class="btn btn-primary btn-sm" id="refreshBtn">Actualizar</button>
-                <button class="btn btn-secondary btn-sm" id="clearBtn">Limpiar</button>
+                <button class="btn btn-subtle icon-btn" id="clearBtn" type="button" title="Limpiar pendientes" aria-label="Limpiar pendientes">🧹</button>
               </div>
-              <div class="list network-table" id="pendingList"></div>
+              <div class="list network-list" id="pendingList"></div>
             </section>
           </div>
+
           <div class="tab-pane fade" id="terminadas" role="tabpanel" aria-labelledby="terminadas-tab">
-            <section class="panel" id="panel-terminadas">
+            <section class="panel network-panel" id="panel-terminadas">
               <div class="filters">
-                <input id="searchInputTerminadas" placeholder="Buscar URL" />
+                <input id="searchInputTerminadas" placeholder="⌕ URL" />
                 <select id="statusFilter">
-                  <option value="all">Todos</option>
+                  <option value="all">All</option>
                   <option value="2xx">2xx</option>
                   <option value="3xx">3xx</option>
                   <option value="4xx">4xx</option>
@@ -129,29 +158,50 @@
                 </select>
               </div>
               <div class="actions">
-                <button class="btn btn-primary btn-sm" id="refreshBtnTerminadas">Actualizar</button>
-                <button class="btn btn-secondary btn-sm" id="clearBtnTerminadas">Limpiar</button>
+                <button class="btn btn-subtle icon-btn" id="clearBtnTerminadas" type="button" title="Limpiar terminadas" aria-label="Limpiar terminadas">🧹</button>
               </div>
-              <div class="list network-table" id="terminadasList"></div>
+              <div class="list network-list" id="terminadasList"></div>
             </section>
           </div>
+
           <div class="tab-pane fade" id="errores" role="tabpanel" aria-labelledby="errores-tab">
-            <section class="panel" id="panel-errores">
-              <div class="filters">
-                <input id="searchInputErrores" placeholder="Buscar URL" />
+            <section class="panel network-panel" id="panel-errores">
+              <div class="filters filters-single">
+                <input id="searchInputErrores" placeholder="⌕ URL" />
               </div>
               <div class="actions">
-                <button class="btn btn-primary btn-sm" id="refreshBtnErrores">Actualizar</button>
-                <button class="btn btn-secondary btn-sm" id="clearBtnErrores">Limpiar</button>
+                <button class="btn btn-subtle icon-btn" id="clearBtnErrores" type="button" title="Limpiar errores" aria-label="Limpiar errores">🧹</button>
               </div>
-              <div class="list network-table" id="erroresList"></div>
+              <div class="list network-list" id="erroresList"></div>
+            </section>
+          </div>
+
+          <div class="tab-pane fade" id="cacheadas" role="tabpanel" aria-labelledby="cacheadas-tab">
+            <section class="panel network-panel" id="panel-cacheadas">
+              <div class="filters">
+                <input id="searchInputCacheadas" placeholder="⌕ URL" />
+                <select id="cacheTypeFilter">
+                  <option value="all">All</option>
+                  <option value="html">HTML</option>
+                  <option value="css">CSS</option>
+                  <option value="js">JS</option>
+                  <option value="json">JSON</option>
+                  <option value="img">IMG</option>
+                  <option value="font">FONT</option>
+                  <option value="other">OTHER</option>
+                </select>
+              </div>
+              <div class="actions">
+                <button class="btn btn-subtle icon-btn" id="clearCacheBtn" type="button" title="Vaciar cache" aria-label="Vaciar cache">🗑</button>
+              </div>
+              <div class="list network-list" id="cacheadasList"></div>
             </section>
           </div>
         </div>
-      </div>
+      </section>
     </main>
 
-    <script src="popup.js"></script>
     <script src="assets/bootstrap.bundle.min.js"></script>
+    <script src="popup.js"></script>
   </body>
 </html>

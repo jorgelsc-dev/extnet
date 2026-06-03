@@ -124,8 +124,8 @@
         position: fixed;
         bottom: 20px;
         right: 20px;
-        width: 420px;
-        height: min(70vh, 680px);
+        width: 560px;
+        height: min(74vh, 760px);
         background:
           radial-gradient(circle at top right, rgba(20, 184, 166, 0.2), transparent 55%),
           linear-gradient(165deg, var(--panel-strong), rgba(248, 250, 252, 0.9));

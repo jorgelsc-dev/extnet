@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ExtNet Pie</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <section class="card hero">
+        <div>
+          <p class="eyebrow">Network pie</p>
+          <h1 id="siteName">--</h1>
+          <p id="siteHint">--</p>
+        </div>
+        <label class="site-switch" title="Aplicar en este sitio">
+          <input id="siteEnabled" type="checkbox" />
+          <span class="track" aria-hidden="true"></span>
+          <span class="copy">Aplicar en este sitio</span>
+        </label>
+      </section>
+
+      <section class="card chart-card">
+        <div class="chart-wrap">
+          <div class="chart" id="chart">
+            <div class="chart-center">
+              <span class="chart-total" id="totalCount">0</span>
+              <span class="chart-label">Total</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="legend">
+          <article class="legend-item">
+            <span class="swatch success"></span>
+            <div>
+              <strong id="successCount">0</strong>
+              <span>Success</span>
+            </div>
+          </article>
+          <article class="legend-item">
+            <span class="swatch pending"></span>
+            <div>
+              <strong id="pendingCount">0</strong>
+              <span>Pending</span>
+            </div>
+          </article>
+          <article class="legend-item">
+            <span class="swatch fail"></span>
+            <div>
+              <strong id="failCount">0</strong>
+              <span>Fail</span>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

@@ -1,0 +1,29 @@
+{
+  "manifest_version": 2,
+  "name": "ExtNet Pie",
+  "version": "1.0.0",
+  "description": "Cuenta requests por estado y reintenta fallos de red sin exponerlos al sitio.",
+  "browser_action": {
+    "default_popup": "popup.html",
+    "default_title": "ExtNet Pie"
+  },
+  "background": {
+    "scripts": ["background.js"]
+  },
+  "permissions": ["storage", "tabs", "webRequest", "<all_urls>"],
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ],
+  "web_accessible_resources": ["page-hook.js"],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "extnet-pie@local",
+      "strict_min_version": "109.0"
+    }
+  }
+}

@@ -59,13 +59,13 @@ const DEFAULT_CACHE_SETTINGS = {
   exclusions: ["/api/"],
   excludeHosts: [],
   excludeQueryKeys: [],
-  onlySuccess: false,
-  cacheAll: true
+  onlySuccess: true,
+  cacheAll: false
 };
 
 const DEFAULT_RETRY_SETTINGS = {
   enabled: false,
-  maxRetries: 5,
+  maxRetries: 0,
   baseDelayMs: 800
 };
 
@@ -144,6 +144,49 @@ function mapMimeToExtension(mime) {
   if (value === "image/webp") return "webp";
   if (value === "image/gif") return "gif";
   return "";
+}
+
+function mapExtensionToMime(extension) {
+  const value = String(extension || "").trim().toLowerCase();
+  if (!value) return "";
+  if (value === "js" || value === "mjs") return "application/javascript";
+  if (value === "css") return "text/css";
+  if (value === "html" || value === "htm") return "text/html";
+  if (value === "json") return "application/json";
+  if (["png", "jpg", "jpeg", "svg", "webp", "gif", "ico", "bmp", "avif"].includes(value)) {
+    return "image/*";
+  }
+  if (["woff", "woff2", "ttf", "otf", "eot"].includes(value)) {
+    return "font/*";
+  }
+  return "";
+}
+
+function matchesContentTypeRule(contentType, rule) {
+  if (!contentType || !rule) return false;
+  if (rule.endsWith("/*")) {
+    return contentType.startsWith(rule.slice(0, -1));
+  }
+  return contentType === rule;
+}
+
+function matchesSelectedContentType(settings, url, fallbackExtension = "", meta = {}) {
+  const rules = Array.isArray(settings.contentTypes)
+    ? settings.contentTypes
+      .map((item) => normalizeMime(item))
+      .filter(Boolean)
+    : [];
+  if (!rules.length) return false;
+
+  const mime = normalizeMime(meta.contentType || meta.mime);
+  if (mime && rules.some((rule) => matchesContentTypeRule(mime, rule))) {
+    return true;
+  }
+
+  const extension = String(fallbackExtension || getFileExtension(url)).toLowerCase();
+  const mappedMime = mapExtensionToMime(extension);
+  if (!mappedMime) return false;
+  return rules.some((rule) => matchesContentTypeRule(mappedMime, rule));
 }
 
 function trimLogList(list) {
@@ -383,7 +426,7 @@ function normalizeRetrySettings(settings) {
   return {
     enabled: Boolean(source.enabled),
     maxRetries: Number.isFinite(source.maxRetries)
-      ? Math.max(0, source.maxRetries)
+      ? Math.min(100, Math.max(0, source.maxRetries))
       : DEFAULT_RETRY_SETTINGS.maxRetries,
     baseDelayMs: Number.isFinite(source.baseDelayMs)
       ? Math.max(200, source.baseDelayMs)
@@ -448,25 +491,17 @@ async function setCacheSettings(settings) {
 
 function shouldCacheUrl(url, settings, matchers, fallbackExtension = "", meta = {}) {
   if (!settings.enabled) return false;
-  const extension = getFileExtension(url) || fallbackExtension;
-  if (!settings.cacheAll) {
-    if (meta.contentType) {
-      const contentType = meta.contentType.toLowerCase();
-      if (settings.contentTypes.some(type => contentType.startsWith(type.replace('/*', '/')))) return true;
-    }
-    if (extension && settings.extensions && settings.extensions.includes(extension)) return true; // compatibilidad
-  }
   if (isUrlExcluded(url, matchers)) return false;
   if (isHostExcluded(meta.host || getHostFromUrl(url), matchers)) return false;
   if (hasExcludedQueryKey(url, matchers)) return false;
-  if (
-    settings.onlySuccess &&
-    Number.isFinite(meta.statusCode) &&
-    (meta.statusCode < 200 || meta.statusCode >= 400)
-  ) {
-    return false;
-  }
-  return true;
+
+  const method = String(meta.method || "").toUpperCase();
+  if (method && method !== "GET") return false;
+
+  const statusCode = Number(meta.statusCode);
+  if (!Number.isFinite(statusCode) || statusCode !== 200) return false;
+
+  return matchesSelectedContentType(settings, url, fallbackExtension, meta);
 }
 
 function isUrlExcluded(url, matchers) {
@@ -607,10 +642,10 @@ async function maybeCacheRequest(details) {
   const mime = getHeaderValue(details.responseHeaders, "content-type");
   const headerExtension = mapMimeToExtension(mime);
   const urlExtension = getFileExtension(details.url);
-  let extension = urlExtension || headerExtension;
-  if (!extension && settings.cacheAll) extension = "other";
+  const extension = urlExtension || headerExtension;
   if (!shouldCacheUrl(details.url, settings, matchers, extension, {
     host,
+    method: details.method,
     statusCode: details.statusCode,
     contentType: mime
   })) {
@@ -655,13 +690,16 @@ async function retryFetch(url, settings, logId, meta = {}) {
       });
 
       const cacheSettings = await getCacheSettings();
+      const responseContentType = response.headers.get("content-type") || meta.mime || "";
       const extFromUrl = getFileExtension(url);
-      let ext = meta.ext || extFromUrl;
-      if (!ext && cacheSettings.cacheAll) ext = "other";
+      const extFromMime = mapMimeToExtension(responseContentType);
+      const ext = meta.ext || extFromUrl || extFromMime;
       const matchers = cachedCacheMatchers;
       if (shouldCacheUrl(url, cacheSettings, matchers, ext, {
         host: meta.host,
-        statusCode: response.status
+        method: "GET",
+        statusCode: response.status,
+        contentType: responseContentType
       })) {
         await cacheResponse(url, response, { ...meta, ext });
       }

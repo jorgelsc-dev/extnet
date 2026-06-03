@@ -1,53 +1,82 @@
-# Conexión Estable
+# ExtNet Pie
 
-Extensión para Chrome y Firefox que ayuda a navegar en redes de mala conectividad. Detecta el estado de la conexión y, cuando es lenta u offline, activa un modo de ahorro de datos que bloquea imágenes y video para reducir el peso de las páginas.
+Extensión para Chromium y Firefox con dos variantes separadas:
 
-## Nuevo overlay en cada página
+- `chromium/`
+- `firefox/`
 
-- Botón flotante en la esquina inferior derecha.
-- Al tocarlo, abre un cajón flotante a la derecha con:
-  - Primer switch para activar/desactivar la extensión.
-  - Logs de requests separados entre HTTP y errores.
-  - Filtros y búsqueda.
-  - Gestión de cache por extensión (`.js`, `.css`, `.html`).
-
-## Cómo importar la extensión en Chrome (paso a paso)
-
-1. Abre Chrome.
-2. En la barra de direcciones, escribe `chrome://extensions` y presiona Enter.
-3. Activa **Modo desarrollador** (arriba a la derecha).
-4. Haz clic en **Cargar descomprimida**.
-5. Selecciona la carpeta del proyecto: `/ruta/al/proyecto/extnet/chrome`.
-6. Verifica que la extensión quede habilitada.
-7. Abre cualquier página y usa el botón flotante en la esquina inferior derecha.
-
-## Cómo importar la extensión en Firefox ESR (paso a paso)
-
-1. Abre Firefox ESR.
-2. En la barra de direcciones, escribe `about:debugging#/runtime/this-firefox` y presiona Enter.
-3. Haz clic en **Cargar complemento temporal**.
-4. Selecciona la carpeta del proyecto: `/ruta/al/proyecto/extnet/firefor`.
-5. Verifica que la extensión quede habilitada.
-6. Abre cualquier página y usa el botón flotante en la esquina inferior derecha.
+La UI del popup muestra un donut con `Success`, `Pending` y `Fail`, y el total en el centro. El popup solo tiene un checkbox por sitio para activar o desactivar la extensión en el host actual.
 
 ## Qué hace
 
-- Revisa la conectividad cada minuto y cuando presionas "Revisar ahora" en el popup.
-- Muestra el estado en el badge (`OK`, `LOW`, `OFF`).
-- Si el modo ahorro está activo y la conexión es mala, bloquea imágenes y media (DNR en Chrome, `webRequestBlocking` en Firefox).
-- Registra requests HTTP y errores de red.
-- Cachea recursos por extensión cuando está habilitado.
-- Reintenta requests fallidas por red (solo GET) en segundo plano.
+- Cuenta requests por estado en la pestaña actual.
+- Reintenta fallos de red sin HTTP response mediante un hook inyectado en la página.
+- Evita exponer esos fallos al sitio mientras el reintento sigue activo.
 
-## Notas sobre cache y reintentos
+## Cómo cargarla
 
-No es posible forzar el uso del cache HTTP del navegador ni actuar como un proxy transparente para todas las requests desde una extensión MV3. Lo que sí hacemos aquí es:
+### Chromium
 
-- Un cache propio de la extensión, que guarda copias cuando detecta recursos con las extensiones seleccionadas.
-- Reintentos en segundo plano para fallos de red (solo GET), registrando el resultado en el cajón.
+1. Abre `chrome://extensions`.
+2. Activa `Developer mode`.
+3. Pulsa `Load unpacked`.
+4. Selecciona la carpeta `chromium/`.
 
-## Próximos pasos sugeridos
+### Firefox
 
-- Ajustar la heurística de latencia para tu realidad local.
-- Agregar una lista blanca de sitios donde no se bloqueen imágenes.
-- Permitir exportar logs o cache.
+1. Abre `about:debugging#/runtime/this-firefox`.
+2. Pulsa `Load Temporary Add-on`.
+3. Selecciona el archivo `firefox/manifest.json`.
+
+## Publicación automática
+
+Cuando hay un push a `main`, el workflow `.github/workflows/main-build.yml`:
+
+- empaqueta ambas variantes en `.zip`
+- sube los artefactos
+- publica un GitHub Release prerelease con ambos paquetes
+
+## Publicar en Chrome Web Store
+
+1. Crea o usa una cuenta de desarrollador de Chrome Web Store.
+2. Activa la verificación en dos pasos en tu cuenta de Google.
+3. Entra al panel de desarrollador de la Chrome Web Store.
+4. Crea un nuevo item y sube el `.zip` generado desde `chromium/`.
+5. Completa `Store listing`, `Privacy` y `Distribution`.
+6. Revisa que el `manifest.json` esté correcto y que la versión haya subido.
+7. Envía el item a revisión con `Submit for Review`.
+8. Si quieres publicar automáticamente después de la revisión, deja activada la publicación inmediata; si no, usa `Defer publish`.
+
+Referencia oficial:
+- [Publish in the Chrome Web Store](https://developer.chrome.com/docs/webstore/publish)
+- [Prepare your extension](https://developer.chrome.com/docs/webstore/prepare/)
+- [Chrome Web Store API](https://developer.chrome.com/docs/webstore/using-api)
+
+## Publicar en Mozilla Add-ons
+
+1. Crea una cuenta en addons.mozilla.org.
+2. Verifica que `firefox/manifest.json` tenga un `browser_specific_settings.gecko.id`.
+3. Empaqueta la carpeta `firefox/` como `.zip` o `.xpi`.
+4. Entra a AMO y crea un nuevo add-on.
+5. Sube el paquete y completa la ficha del complemento.
+6. Si usas build propio, adjunta el código fuente y las instrucciones de construcción.
+7. Completa la revisión de Mozilla y corrige cualquier observación si te la devuelven.
+8. Cuando se publique, Firefox distribuirá actualizaciones desde AMO.
+
+Referencia oficial:
+- [Submitting an add-on](https://extensionworkshop.com/documentation/publish/submitting-an-add-on/)
+- [Package your extension](https://extensionworkshop.com/documentation/publish/package-your-extension/)
+- [Source code submission](https://extensionworkshop.com/documentation/publish/source-code-submission/)
+- [Extensions and the add-on ID](https://extensionworkshop.com/documentation/develop/extensions-and-the-add-on-id/)
+- [Updating your extension](https://extensionworkshop.com/documentation/manage/updating-your-extension/)
+
+## Qué necesito para automatizar la publicación
+
+Si quieres que el push a `main` no solo construya, sino que también publique en las tiendas, hace falta:
+
+- credenciales de Chrome Web Store API
+- cuenta de desarrollador de Google ya verificada
+- cuenta de AMO con permisos de publicación
+- definición de si publicamos `chromium/` y `firefox/` como dos productos separados o como un mismo proyecto con dos paquetes
+
+Si me das eso, te dejo el pipeline conectado.
